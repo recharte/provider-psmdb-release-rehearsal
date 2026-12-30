@@ -215,8 +215,8 @@ load-openeverest-controller-image: ## Import the OpenEverest controller image in
 
 .PHONY: install-crds
 install-crds: ## Install the OpenEverest CRDs of the core version pinned in go.mod, and the PSMDB CRDs.
-	go mod download github.com/recharte/openeverest-release-rehearsal/v2
-	kubectl apply --server-side --force-conflicts -f "$$(go list -m -f '{{.Dir}}' github.com/recharte/openeverest-release-rehearsal/v2)/config/crd/bases"
+	go mod download github.com/recharte/openeverest-release-rehearsal/api/v2
+	kubectl apply --server-side --force-conflicts -f "$$(go list -m -f '{{.Dir}}' github.com/recharte/openeverest-release-rehearsal/api/v2)/crds"
 	curl -fsSL https://raw.githubusercontent.com/percona/percona-server-mongodb-operator/v$(PSMDB_OPERATOR_VERSION)/deploy/crd.yaml \
 		| kubectl apply --server-side -f -
 

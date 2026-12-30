@@ -26,8 +26,8 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	oecorev1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
@@ -116,7 +116,7 @@ func hiddenStartPending(c *controller.Context, psmdb *psmdbv1.PerconaServerMongo
 }
 
 // hiddenStorage fills what the hidden storage leaves unset from the engine's.
-func hiddenStorage(engine, hidden *corev1alpha1.Storage) *corev1alpha1.Storage {
+func hiddenStorage(engine, hidden *oecorev1.Storage) *oecorev1.Storage {
 	if hidden == nil {
 		return engine
 	}

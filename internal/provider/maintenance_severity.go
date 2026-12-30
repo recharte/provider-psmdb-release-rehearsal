@@ -15,13 +15,13 @@
 package provider
 
 import (
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 	psmdbv1 "github.com/percona/percona-server-mongodb-operator/pkg/apis/psmdb/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 )
 
 // MaintenanceRollingRestart promises that connections merely blip and
 // reconnect while members restart one at a time, with high availability
-// preserved throughout (see api/core/v1alpha1.MaintenanceRollingRestart).
+// preserved throughout (see api/core/v1.MaintenanceRollingRestart).
 // That only holds when every replica set being rolled -- the engine's, and
 // when sharding is enabled, the config server's -- has a second member up
 // to take over while the first one restarts, and mongos has a second pod to
@@ -72,4 +72,3 @@ func hasFailoverTarget(live *psmdbv1.PerconaServerMongoDB) bool {
 	mongos := live.Spec.Sharding.Mongos
 	return mongos != nil && mongos.Size > 1
 }
-

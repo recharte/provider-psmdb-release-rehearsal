@@ -21,9 +21,9 @@ import (
 	"github.com/stretchr/testify/require"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	s3class "github.com/recharte/openeverest-release-rehearsal/v2/backupstorageclasses/s3"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	backupv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	s3class "github.com/recharte/openeverest-release-rehearsal/backupstorageclasses/v2/s3"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition/backupclasses"
 )
@@ -45,9 +45,9 @@ func TestShippedBackupClasses(t *testing.T) {
 	assert.NotEmpty(t, enum)
 	assert.NotContains(t, enum, apiextensionsv1.JSON{Raw: []byte(`"gcs"`)}, "PBM cannot use GCS through its S3 client")
 	assert.Contains(t, enum, apiextensionsv1.JSON{Raw: []byte(`"minio"`)})
-	assert.Equal(t, &backupv1alpha1.BackupStorageTLSSupport{
-		CustomCA:           backupv1alpha1.TLSOptionSupported,
-		InsecureSkipVerify: backupv1alpha1.TLSOptionSupported,
+	assert.Equal(t, &backupv1.BackupStorageTLSSupport{
+		CustomCA:           backupv1.TLSOptionSupported,
+		InsecureSkipVerify: backupv1.TLSOptionSupported,
 	}, entry.TLS)
 	assert.Equal(t, controller.TLSSupport{CustomCA: true, SkipVerify: true}, backupclasses.TLSSupport(backupClassName, s3class.ClassName))
 }

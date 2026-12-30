@@ -27,10 +27,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	backupv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/openeverestcompat"
 )
 
 // pbmMetadataSuffix is the object-key suffix of the per-backup metadata
@@ -91,12 +92,12 @@ func topologyFromReplsets(replsets []pbmReplset) string {
 // backups PBM marks "done", and returns Backup CRs to create.
 func (p *PSMDBProvider) ImportBackups(
 	ctx context.Context,
-	imp *backupv1alpha1.BackupImport,
-	storage *backupv1alpha1.BackupStorage,
+	imp *backupv1.BackupImport,
+	storage *backupv1.BackupStorage,
 ) (controller.BackupImportExecutionStatus, error) {
 	l := log.FromContext(ctx).WithValues("backupImport", imp.Name, "storage", storage.Name)
 
-	s3c, err := controller.NewS3Client(ctx, p.client, storage)
+	s3c, err := openeverestcompat.NewS3Client(ctx, p.client, storage)
 	if err != nil {
 		return controller.BackupImportExecutionStatus{}, fmt.Errorf("build S3 client: %w", err)
 	}
@@ -108,7 +109,7 @@ func (p *PSMDBProvider) ImportBackups(
 		prefix = storage.Spec.Location.ObjectStore.Prefix + "/"
 	}
 
-	var backups []*backupv1alpha1.Backup
+	var backups []*backupv1.Backup
 
 	paginator := s3.NewListObjectsV2Paginator(s3c, &s3.ListObjectsV2Input{
 		Bucket: aws.String(bucket),
@@ -150,7 +151,7 @@ func (p *PSMDBProvider) ImportBackups(
 	l.Info("discovered PBM backups", "count", len(backups))
 	return controller.BackupImportExecutionStatus{
 		Backups: backups,
-		State:   backupv1alpha1.BackupImportStateSucceeded,
+		State:   backupv1.BackupImportStateSucceeded,
 	}, nil
 }
 
@@ -172,7 +173,7 @@ func getObject(ctx context.Context, s3c *s3.Client, bucket, key string) ([]byte,
 // carrying the import's classRef/storageRef and a deterministic name so
 // re-running discovery never duplicates. It returns only successfully
 // completed backups.
-func parsePBM(imp *backupv1alpha1.BackupImport, key string, data []byte) (*backupv1alpha1.Backup, error) {
+func parsePBM(imp *backupv1.BackupImport, key string, data []byte) (*backupv1.Backup, error) {
 	var meta pbmBackupMeta
 	if err := json.Unmarshal(data, &meta); err != nil {
 		return nil, fmt.Errorf("unmarshal PBM metadata: %w", err)
@@ -183,19 +184,19 @@ func parsePBM(imp *backupv1alpha1.BackupImport, key string, data []byte) (*backu
 
 	path := strings.TrimSuffix(key, pbmMetadataSuffix)
 
-	backup := &backupv1alpha1.Backup{
+	backup := &backupv1.Backup{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      importBackupName(imp.Spec.StorageRef.Name, path),
 			Namespace: imp.Namespace,
 		},
-		Spec: backupv1alpha1.BackupSpec{
-			Origin: backupv1alpha1.BackupOrigin{
-				Type: backupv1alpha1.BackupOriginTypeExternal,
-				External: &backupv1alpha1.BackupOriginExternal{
+		Spec: backupv1.BackupSpec{
+			Origin: backupv1.BackupOrigin{
+				Type: backupv1.BackupOriginTypeExternal,
+				External: &backupv1.BackupOriginExternal{
 					Path:        path,
 					StartedAt:   metav1.Unix(meta.StartTS, 0),
 					CompletedAt: metav1.Unix(meta.LastTransitionTS, 0),
-					SourceMetadata: &backupv1alpha1.BackupSourceMetadata{
+					SourceMetadata: &backupv1.BackupSourceMetadata{
 						EngineVersion: meta.MongoDBVersion,
 						BackupType:    meta.Type,
 						Topology:      topologyFromReplsets(meta.Replsets),
@@ -204,7 +205,7 @@ func parsePBM(imp *backupv1alpha1.BackupImport, key string, data []byte) (*backu
 			},
 			ClassRef:       imp.Spec.ClassRef,
 			StorageRef:     imp.Spec.StorageRef,
-			DeletionPolicy: backupv1alpha1.BackupDeletionPolicyRetain,
+			DeletionPolicy: backupv1.BackupDeletionPolicyRetain,
 		},
 	}
 

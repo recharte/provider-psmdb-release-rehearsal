@@ -1,4 +1,4 @@
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: psmdb-cluster
@@ -51,7 +51,7 @@ spec:
       replicas: 3
       # Service exposure configuration (defaults to ClusterIP if omitted)
       service:
-        serviceType: LoadBalancer
+        type: LoadBalancer
         annotations:
           service.beta.kubernetes.io/aws-load-balancer-internal: "true"
         # loadBalancerService:

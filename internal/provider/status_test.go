@@ -34,10 +34,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	backupv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	commonv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/common/v1"
+	oecorev1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
@@ -54,21 +54,21 @@ const (
 // from. seeding is what Sync staged about the data source, if anything.
 func statusContext(t *testing.T, seeding *controller.DataSourceStatus, objs ...client.Object) *controller.Context {
 	t.Helper()
-	return statusContextWithSpec(t, corev1alpha1.InstanceSpec{}, seeding, objs...)
+	return statusContextWithSpec(t, oecorev1.InstanceSpec{}, seeding, objs...)
 }
 
 // statusContextWithSpec is statusContext for an Instance with the given spec.
-func statusContextWithSpec(t *testing.T, spec corev1alpha1.InstanceSpec, seeding *controller.DataSourceStatus, objs ...client.Object) *controller.Context {
+func statusContextWithSpec(t *testing.T, spec oecorev1.InstanceSpec, seeding *controller.DataSourceStatus, objs ...client.Object) *controller.Context {
 	t.Helper()
 
 	scheme := runtime.NewScheme()
-	require.NoError(t, corev1alpha1.AddToScheme(scheme))
-	require.NoError(t, backupv1alpha1.AddToScheme(scheme))
+	require.NoError(t, oecorev1.AddToScheme(scheme))
+	require.NoError(t, backupv1.AddToScheme(scheme))
 	require.NoError(t, corev1.AddToScheme(scheme))
 	require.NoError(t, appsv1.AddToScheme(scheme))
 	require.NoError(t, psmdbv1.SchemeBuilder.AddToScheme(scheme))
 
-	in := &corev1alpha1.Instance{
+	in := &oecorev1.Instance{
 		ObjectMeta: metav1.ObjectMeta{Name: statusTestName, Namespace: statusTestNamespace},
 		Spec:       spec,
 	}
@@ -83,8 +83,8 @@ func statusContextWithSpec(t *testing.T, spec corev1alpha1.InstanceSpec, seeding
 	cl := fake.NewClientBuilder().
 		WithScheme(scheme).
 		WithObjects(append(objs, in, users)...).
-		WithIndex(&backupv1alpha1.Restore{}, controller.IndexRestoreInstanceName, func(obj client.Object) []string {
-			return []string{obj.(*backupv1alpha1.Restore).Spec.InstanceRef.Name}
+		WithIndex(&backupv1.Restore{}, controller.IndexRestoreInstanceName, func(obj client.Object) []string {
+			return []string{obj.(*backupv1.Restore).Spec.InstanceRef.Name}
 		}).
 		Build()
 
@@ -230,11 +230,11 @@ func rolledOut(name string, changes ...func(*appsv1.StatefulSet)) *appsv1.Statef
 	return set
 }
 
-func restoreInState(name string, state backupv1alpha1.RestoreState) *backupv1alpha1.Restore {
-	return &backupv1alpha1.Restore{
+func restoreInState(name string, state backupv1.RestoreState) *backupv1.Restore {
+	return &backupv1.Restore{
 		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: statusTestNamespace},
-		Spec:       backupv1alpha1.RestoreSpec{InstanceRef: commonv1alpha1.ObjectRef{Name: statusTestName}},
-		Status:     backupv1alpha1.RestoreStatus{State: state},
+		Spec:       backupv1.RestoreSpec{InstanceRef: commonv1.ObjectRef{Name: statusTestName}},
+		Status:     backupv1.RestoreStatus{State: state},
 	}
 }
 
@@ -255,7 +255,7 @@ func TestStatus(t *testing.T) {
 		// sets are the cluster's StatefulSets; nil stands for the replica
 		// set's StatefulSet, rolled out.
 		sets     []*appsv1.StatefulSet
-		restores []*backupv1alpha1.Restore
+		restores []*backupv1.Restore
 		seeding  *controller.DataSourceStatus
 
 		converged bool
@@ -517,7 +517,7 @@ func TestStatus(t *testing.T) {
 			message:   "The operator reports an error: reconcile backup tasks: storage unreachable",
 			available: controller.Available,
 			problems: []controller.Problem{{
-				Reason:  corev1alpha1.ReasonEngineError,
+				Reason:  oecorev1.ReasonEngineError,
 				Message: "reconcile backup tasks: storage unreachable",
 			}},
 		},
@@ -585,7 +585,7 @@ func TestStatus(t *testing.T) {
 		{
 			name:             "a restore running",
 			cluster:          replicaSetCluster(),
-			restores:         []*backupv1alpha1.Restore{restoreInState("nightly", backupv1alpha1.RestoreStateRunning)},
+			restores:         []*backupv1.Restore{restoreInState("nightly", backupv1.RestoreStateRunning)},
 			message:          "Restore nightly is running",
 			available:        controller.Unavailable,
 			availableReason:  reasonRestoring,
@@ -598,7 +598,7 @@ func TestStatus(t *testing.T) {
 				failing("reconcile statefulsets: dial: ping mongo: server selection error"),
 				withMembers("rs0"),
 			),
-			restores:        []*backupv1alpha1.Restore{restoreInState("nightly", backupv1alpha1.RestoreStatePending)},
+			restores:        []*backupv1.Restore{restoreInState("nightly", backupv1.RestoreStatePending)},
 			message:         "Restore nightly is running",
 			available:       controller.Unavailable,
 			availableReason: reasonRestoring,
@@ -607,9 +607,9 @@ func TestStatus(t *testing.T) {
 		{
 			name:    "restores that have ended",
 			cluster: replicaSetCluster(),
-			restores: []*backupv1alpha1.Restore{
-				restoreInState("nightly", backupv1alpha1.RestoreStateSucceeded),
-				restoreInState("weekly", backupv1alpha1.RestoreStateFailed),
+			restores: []*backupv1.Restore{
+				restoreInState("nightly", backupv1.RestoreStateSucceeded),
+				restoreInState("weekly", backupv1.RestoreStateFailed),
 			},
 			converged: true,
 			available: controller.Available,
@@ -620,12 +620,12 @@ func TestStatus(t *testing.T) {
 				replset("rs0", func(st *psmdbv1.ReplsetStatus) { *st = psmdbv1.ReplsetStatus{Size: 3} })),
 			seeding: &controller.DataSourceStatus{
 				State:   controller.DataSourceStateWaiting,
-				Reason:  corev1alpha1.ReasonDataSourceWaitingForCluster,
+				Reason:  oecorev1.ReasonDataSourceWaitingForCluster,
 				Message: "waiting for PerconaServerMongoDB to be Ready and publish a BackupVersion",
 			},
 			message:          "waiting for PerconaServerMongoDB to be Ready and publish a BackupVersion",
 			available:        controller.Unavailable,
-			availableReason:  corev1alpha1.ReasonLoadingData,
+			availableReason:  oecorev1.ReasonLoadingData,
 			availableMessage: "seeded",
 			// The restore has not started, so an error is not its doing.
 			problems: []controller.Problem{{
@@ -639,13 +639,13 @@ func TestStatus(t *testing.T) {
 			cluster: replicaSetCluster(),
 			seeding: &controller.DataSourceStatus{
 				State:   controller.DataSourceStateRestoring,
-				Reason:  corev1alpha1.ReasonDataSourceRestoring,
+				Reason:  oecorev1.ReasonDataSourceRestoring,
 				Message: "Restore \"my-mongo-datasource\" in progress (state=\"Running\")",
 			},
-			restores:        []*backupv1alpha1.Restore{restoreInState("my-mongo-datasource", backupv1alpha1.RestoreStateRunning)},
+			restores:        []*backupv1.Restore{restoreInState("my-mongo-datasource", backupv1.RestoreStateRunning)},
 			message:         "Restore \"my-mongo-datasource\" in progress",
 			available:       controller.Unavailable,
-			availableReason: corev1alpha1.ReasonLoadingData,
+			availableReason: oecorev1.ReasonLoadingData,
 			operations:      []string{"Restoring/Seeding"},
 		},
 		{
@@ -654,9 +654,9 @@ func TestStatus(t *testing.T) {
 			seeding: &controller.DataSourceStatus{
 				Done:   true,
 				State:  controller.DataSourceStateSucceeded,
-				Reason: corev1alpha1.ReasonDataSourceSucceeded,
+				Reason: oecorev1.ReasonDataSourceSucceeded,
 			},
-			restores:  []*backupv1alpha1.Restore{restoreInState("my-mongo-datasource", backupv1alpha1.RestoreStateSucceeded)},
+			restores:  []*backupv1.Restore{restoreInState("my-mongo-datasource", backupv1.RestoreStateSucceeded)},
 			converged: true,
 			available: controller.Available,
 		},
@@ -798,8 +798,8 @@ func TestStatusDesiredReplicas(t *testing.T) {
 	runningHidden := func(psmdb *psmdbv1.PerconaServerMongoDB) {
 		psmdb.Spec.Replsets[0].Hidden = psmdbv1.HiddenSpec{Enabled: true, Size: 2}
 	}
-	shardedTopology := func(parameters string) *corev1alpha1.TopologySpec {
-		topology := &corev1alpha1.TopologySpec{Type: "sharded"}
+	shardedTopology := func(parameters string) *oecorev1.TopologySpec {
+		topology := &oecorev1.TopologySpec{Type: "sharded"}
 		if parameters != "" {
 			topology.Parameters = &runtime.RawExtension{Raw: []byte(parameters)}
 		}
@@ -808,7 +808,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		spec    corev1alpha1.InstanceSpec
+		spec    oecorev1.InstanceSpec
 		cluster *psmdbv1.PerconaServerMongoDB
 		// hiddenHeldBack is whether Sync holds the hidden members back while
 		// the volumes of earlier ones are deleted.
@@ -817,7 +817,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 	}{
 		{
 			name: "replica set with replicas unset",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine:      {},
 				common.ComponentBackupAgent: {},
 			}},
@@ -826,7 +826,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "replica set scaling from 3 to 5 members",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {Replicas: pointer.ToInt32(5)},
 			}},
 			cluster: replicaSetCluster(),
@@ -834,7 +834,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "hidden members",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {},
 				common.ComponentHidden: {Replicas: pointer.ToInt32(2)},
 			}},
@@ -843,7 +843,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "hidden members held back",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {},
 				common.ComponentHidden: {Replicas: pointer.ToInt32(2)},
 			}},
@@ -853,7 +853,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "hidden members turned off",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {},
 				common.ComponentHidden: {Replicas: pointer.ToInt32(0)},
 			}},
@@ -862,9 +862,9 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "sharded with defaults",
-			spec: corev1alpha1.InstanceSpec{
+			spec: oecorev1.InstanceSpec{
 				Topology: shardedTopology(""),
-				Components: map[string]corev1alpha1.ComponentSpec{
+				Components: map[string]oecorev1.ComponentSpec{
 					common.ComponentEngine:       {},
 					common.ComponentConfigServer: {},
 					common.ComponentProxy:        {},
@@ -880,9 +880,9 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "sharded with custom shards and sizes",
-			spec: corev1alpha1.InstanceSpec{
+			spec: oecorev1.InstanceSpec{
 				Topology: shardedTopology(`{"numShards":3}`),
-				Components: map[string]corev1alpha1.ComponentSpec{
+				Components: map[string]oecorev1.ComponentSpec{
 					common.ComponentEngine:       {Replicas: pointer.ToInt32(5)},
 					common.ComponentConfigServer: {Replicas: pointer.ToInt32(5)},
 					common.ComponentProxy:        {Replicas: pointer.ToInt32(2)},
@@ -899,7 +899,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "paused on the PerconaServerMongoDB object",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {},
 			}},
 			cluster: replicaSetCluster(state(psmdbv1.AppStatePaused), func(psmdb *psmdbv1.PerconaServerMongoDB) {
@@ -909,7 +909,7 @@ func TestStatusDesiredReplicas(t *testing.T) {
 		},
 		{
 			name: "PerconaServerMongoDB object not created yet",
-			spec: corev1alpha1.InstanceSpec{Components: map[string]corev1alpha1.ComponentSpec{
+			spec: oecorev1.InstanceSpec{Components: map[string]oecorev1.ComponentSpec{
 				common.ComponentEngine: {Replicas: pointer.ToInt32(5)},
 				common.ComponentHidden: {Replicas: pointer.ToInt32(2)},
 			}},
@@ -950,11 +950,11 @@ func TestUpstreamErrorReason(t *testing.T) {
 		"reconcile statefulsets: dial: ping mongo: (AuthenticationFailed) Authentication failed.":         reasonAuthenticationFailed,
 		"reconcile statefulsets: dial: ping mongo: server selection error: { Type: ReplicaSetNoPrimary }": reasonNoPrimary,
 		"reconcile statefulsets: handle ReplicaSetNoPrimary: no mongod containers in running state":       reasonNoPrimary,
-		"reconcile statefulsets: pod my-mongo-rs0-1 is in CrashLoopBackOff state":                         corev1alpha1.ReasonCrashLoopBackOff,
+		"reconcile statefulsets: pod my-mongo-rs0-1 is in CrashLoopBackOff state":                         oecorev1.ReasonCrashLoopBackOff,
 		"wrong psmdb options: replset rs0 size below safe minimum":                                        reasonConfigurationRejected,
 		`TLS secrets handler: "issuer not found". Please create your TLS secret my-mongo-ssl manually`:    reasonTLSCertificatesNotReady,
-		"reconcile backup tasks: there is no storage s3 in cluster my-mongo for nightly task":             corev1alpha1.ReasonEngineError,
-		"": corev1alpha1.ReasonEngineError,
+		"reconcile backup tasks: there is no storage s3 in cluster my-mongo for nightly task":             oecorev1.ReasonEngineError,
+		"": oecorev1.ReasonEngineError,
 	}
 	for message, want := range tests {
 		t.Run(want+"/"+message, func(t *testing.T) {

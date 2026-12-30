@@ -163,7 +163,7 @@ presets:
                       podAffinityTerm:
                         topologyKey: kubernetes.io/hostname
             service:
-              serviceType: ClusterIP
+              type: ClusterIP
     - name: sharded
       enabled: true
       spec:
@@ -205,7 +205,7 @@ presets:
                       podAffinityTerm:
                         topologyKey: kubernetes.io/hostname
             service:
-              serviceType: ClusterIP
+              type: ClusterIP
           configServer:
             replicas: 3
             resources:

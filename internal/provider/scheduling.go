@@ -19,8 +19,8 @@ import (
 	"github.com/percona/percona-server-mongodb-operator/pkg/naming"
 	corev1 "k8s.io/api/core/v1"
 
-	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	commonv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/common/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
@@ -48,7 +48,7 @@ func applyScheduling(c *controller.Context, psmdb *psmdbv1.PerconaServerMongoDB)
 // scheduleMultiAZ places one component's pods. Unless the user brings their
 // own affinity, the operator's required anti-affinity keeps the pods in
 // separate antiAffinityKey domains; psmdbv1.AffinityOff disables it.
-func scheduleMultiAZ(az *psmdbv1.MultiAZ, policy *commonv1alpha1.SchedulingPolicy, podLabels map[string]string, antiAffinityKey string) {
+func scheduleMultiAZ(az *psmdbv1.MultiAZ, policy *commonv1.SchedulingPolicy, podLabels map[string]string, antiAffinityKey string) {
 	az.Affinity = &psmdbv1.PodAffinity{TopologyKey: new(antiAffinityKey)}
 	if policy != nil && policy.Affinity != nil {
 		az.Affinity = &psmdbv1.PodAffinity{Advanced: policy.Affinity}

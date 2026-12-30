@@ -30,9 +30,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
-	monitoringv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/monitoring/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/contract"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	"github.com/recharte/openeverest-release-rehearsal/api/v2/contract"
+	monitoringv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/monitoring/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
@@ -273,14 +273,14 @@ func applyPMMBindings(c *controller.Context, psmdb *psmdbv1.PerconaServerMongoDB
 			err := renderPMMBinding(c, psmdb, usersSecretName, rb)
 			if _, invalid := errors.AsType[renderFailure](err); invalid {
 				log.FromContext(c.Context()).Error(err, "PMM binding could not be rendered", "binding", rb.Binding.Name)
-				c.SetMonitoringBindingResult(rb.Binding.Name, monitoringv1alpha1.ReasonRenderFailed, err.Error())
+				c.SetMonitoringBindingResult(rb.Binding.Name, monitoringv1.ReasonRenderFailed, err.Error())
 				psmdb.Spec.PMM = *live.Spec.PMM.DeepCopy()
 				continue
 			}
 			if err != nil {
 				return fmt.Errorf("render PMM binding %s: %w", rb.Binding.Name, err)
 			}
-			c.SetMonitoringBindingResult(rb.Binding.Name, monitoringv1alpha1.ReasonAgentTLSNotVerified,
+			c.SetMonitoringBindingResult(rb.Binding.Name, monitoringv1.ReasonAgentTLSNotVerified,
 				"pmm-client does not verify the PMM server certificate, whatever spec.tls says: the Percona operator runs it with PMM_AGENT_SERVER_INSECURE_TLS=1")
 		}
 	case requirement.Else(live.Spec.PMM.Enabled):

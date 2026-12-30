@@ -65,7 +65,7 @@ provider itself is covered under [Installation](#installation).
 | Vertical scaling (CPU / memory) | ✅ | `spec.components.<name>.resources` |
 | Version upgrades | ✅ | of the deployed MongoDB version — change `spec.version`; see [Versions](#versions) |
 | Custom configuration | ✅ | `mongod` / `mongos` config via the component's `configuration` parameter |
-| Exposure | ✅ | `spec.components.<name>.service.serviceType`: `ClusterIP` (default), `LoadBalancer` or `NodePort`. `replicaSet` topology: only `engine` is exposed (there is no proxy in front of it). `sharded` topology: only `proxy` (`mongos`) is exposed — shards and config servers are never reachable directly, clients always go through `mongos`. `service.annotations` and, for `LoadBalancer`, `service.loadBalancerService.sourceRanges` are also supported, and are exposed in the UI as well, under **Advanced configuration** (`replicaSet`) and **Routers** (`sharded`) |
+| Exposure | ✅ | `spec.components.<name>.service.type`: `ClusterIP` (default), `LoadBalancer` or `NodePort`. `replicaSet` topology: only `engine` is exposed (there is no proxy in front of it). `sharded` topology: only `proxy` (`mongos`) is exposed — shards and config servers are never reachable directly, clients always go through `mongos`. `service.annotations` and, for `LoadBalancer`, `service.loadBalancerService.sourceRanges` are also supported, and are exposed in the UI as well, under **Advanced configuration** (`replicaSet`) and **Routers** (`sharded`) |
 | Monitoring | ✅ | PMM, metrics through mongodb_exporter, and native MongoDB server logs via `spec.monitoring.destinations` — see [Monitoring](#monitoring) |
 | TLS | ✅ | on by default; generated, cert-manager or your own certificates — see [TLS](#tls) |
 | Pod scheduling | ✅ | affinity and topology spread per component — see [Pod scheduling](#pod-scheduling) |
@@ -141,7 +141,7 @@ kubectl get providers.core.openeverest.io percona-server-mongodb
 Create an instance:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: my-instance
@@ -426,7 +426,7 @@ spec:
   ca:
     secretName: company-ca
 ---
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: my-mongodb

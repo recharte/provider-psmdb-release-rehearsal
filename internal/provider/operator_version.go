@@ -23,7 +23,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 )
 
 // operatorImageRepo identifies the bundled PSMDB operator's container image,

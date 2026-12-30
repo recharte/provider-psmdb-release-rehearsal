@@ -22,8 +22,8 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	oecorev1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition"
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition/components"
@@ -76,7 +76,7 @@ func replsetSize(replicas *int32) int32 {
 }
 
 // configureReplset configures a single replset based on the provided parameters.
-func configureReplset(name string, size int32, resources *corev1.ResourceRequirements, storageSize *corev1alpha1.Storage, expose bool, config string, service *corev1alpha1.Service) *psmdbv1.ReplsetSpec {
+func configureReplset(name string, size int32, resources *corev1.ResourceRequirements, storageSize *oecorev1.Storage, expose bool, config string, service *oecorev1.Service) *psmdbv1.ReplsetSpec {
 	configuration := psmdbDefaultConfigurationTemplate
 	if config != "" {
 		configuration = config
@@ -130,7 +130,7 @@ func mongodResources(resources *corev1.ResourceRequirements) corev1.ResourceRequ
 
 // mongodVolume builds the data volume of mongod pods, 10Gi on the default
 // storage class unless the storage says otherwise.
-func mongodVolume(storage *corev1alpha1.Storage) *psmdbv1.VolumeSpec {
+func mongodVolume(storage *oecorev1.Storage) *psmdbv1.VolumeSpec {
 	volume := &psmdbv1.VolumeSpec{
 		PersistentVolumeClaim: psmdbv1.PVCSpec{
 			PersistentVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -156,7 +156,7 @@ func mongodVolume(storage *corev1alpha1.Storage) *psmdbv1.VolumeSpec {
 
 // configureExpose configures the Expose configuration from a Service spec.
 // If service is nil, returns a default configuration with ClusterIP.
-func configureExpose(service *corev1alpha1.Service) psmdbv1.Expose {
+func configureExpose(service *oecorev1.Service) psmdbv1.Expose {
 	ex := psmdbv1.Expose{
 		ExposeType:         corev1.ServiceTypeClusterIP,
 		ServiceAnnotations: map[string]string{},
@@ -166,16 +166,15 @@ func configureExpose(service *corev1alpha1.Service) psmdbv1.Expose {
 		return ex
 	}
 
-	ex.ExposeType = service.ServiceType
+	ex.ExposeType = service.Type
 
 	if service.Annotations != nil {
 		ex.ServiceAnnotations = service.Annotations
 	}
 
-	if service.ServiceType == corev1.ServiceTypeLoadBalancer &&
-		service.LoadBalancerService != nil &&
-		service.LoadBalancerService.SourceRanges != nil {
-		ex.LoadBalancerSourceRanges = service.LoadBalancerService.SourceRanges.NormalizedSourceRanges()
+	if service.Type == corev1.ServiceTypeLoadBalancer &&
+		service.LoadBalancerSourceRanges != nil {
+		ex.LoadBalancerSourceRanges = service.LoadBalancerSourceRanges.NormalizedSourceRanges()
 	}
 
 	return ex

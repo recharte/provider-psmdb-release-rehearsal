@@ -17,7 +17,7 @@ package provider
 import (
 	"testing"
 
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/conformance"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/conformance"
 )
 
 // hiddenNeedsReplicas covers the hidden members' fields: the harness sets one

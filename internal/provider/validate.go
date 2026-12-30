@@ -25,10 +25,10 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/contract/definitions"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	backupv1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	"github.com/recharte/openeverest-release-rehearsal/api/v2/contract/definitions"
+	oecorev1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
@@ -90,7 +90,7 @@ func (p *PSMDBProvider) Validate(in controller.ValidationInput) controller.Valid
 	return controller.ValidationResult{Errors: errs}
 }
 
-func validateStorageTransition(in, old *corev1alpha1.Instance) field.ErrorList {
+func validateStorageTransition(in, old *oecorev1.Instance) field.ErrorList {
 	if old == nil {
 		return nil
 	}
@@ -164,7 +164,7 @@ func validateName(name string) field.ErrorList {
 }
 
 // validateDataSource checks the dataSource fields the Instance carries.
-func validateDataSource(in *corev1alpha1.Instance) field.ErrorList {
+func validateDataSource(in *oecorev1.Instance) field.ErrorList {
 	ds := in.Spec.DataSource
 	path := field.NewPath("spec", "dataSource")
 
@@ -173,7 +173,7 @@ func validateDataSource(in *corev1alpha1.Instance) field.ErrorList {
 	}
 
 	switch ds.Type {
-	case backupv1alpha1.DataSourceTypeBackup:
+	case backupv1.DataSourceTypeBackup:
 		if ds.Backup == nil {
 			return field.ErrorList{field.Required(path.Child("backup"), "")}
 		}
@@ -182,7 +182,7 @@ func validateDataSource(in *corev1alpha1.Instance) field.ErrorList {
 			return field.ErrorList{field.Required(path.Child("backup", "backupRef", "name"), "")}
 		}
 
-	case backupv1alpha1.DataSourceTypePointInTime:
+	case backupv1.DataSourceTypePointInTime:
 		// The credentials must come from live Instance.
 		if in.Spec.UserSecretRef != nil {
 			return field.ErrorList{field.Forbidden(field.NewPath("spec", "userSecretRef"),
@@ -195,7 +195,7 @@ func validateDataSource(in *corev1alpha1.Instance) field.ErrorList {
 }
 
 // validateEngine validates the engine component spec.
-func validateEngine(components map[string]corev1alpha1.ComponentSpec) field.ErrorList {
+func validateEngine(components map[string]oecorev1.ComponentSpec) field.ErrorList {
 	path := componentsPath.Key(common.ComponentEngine)
 
 	engine, ok := components[common.ComponentEngine]
@@ -256,7 +256,7 @@ func validateLimits(path *field.Path, resources *corev1.ResourceRequirements) fi
 // that should be able to become primary. Unset resources and storage match the
 // engine's. supportedFields keeps their count even, and the sharded topology
 // has no hidden members.
-func validateHidden(components map[string]corev1alpha1.ComponentSpec) field.ErrorList {
+func validateHidden(components map[string]oecorev1.ComponentSpec) field.ErrorList {
 	hidden, ok := components[common.ComponentHidden]
 	if !ok || hidden.Replicas == nil {
 		return nil
@@ -297,7 +297,7 @@ func validateHidden(components map[string]corev1alpha1.ComponentSpec) field.Erro
 // validateShardedTopology checks the components of a sharded cluster. The
 // topology requires configServer and proxy, so the runtime has checked they
 // are present.
-func validateShardedTopology(components map[string]corev1alpha1.ComponentSpec) field.ErrorList {
+func validateShardedTopology(components map[string]oecorev1.ComponentSpec) field.ErrorList {
 	path := componentsPath.Key(common.ComponentConfigServer).Child("replicas")
 	cfgSrv := components[common.ComponentConfigServer]
 
@@ -322,18 +322,18 @@ func validateShardedTopology(components map[string]corev1alpha1.ComponentSpec) f
 }
 
 // validateService checks the service type a component asks for.
-func validateService(path *field.Path, service *corev1alpha1.Service) field.ErrorList {
+func validateService(path *field.Path, service *oecorev1.Service) field.ErrorList {
 	if service == nil {
 		return nil
 	}
 
 	for _, t := range supportedServiceTypes {
-		if service.ServiceType == t {
+		if service.Type == t {
 			return nil
 		}
 	}
 
-	return field.ErrorList{field.NotSupported(path.Child("service", "serviceType"), service.ServiceType, supportedServiceTypes)}
+	return field.ErrorList{field.NotSupported(path.Child("service", "type"), service.Type, supportedServiceTypes)}
 }
 
 // userSecretKeys are the credential keys required for restoring from
@@ -367,13 +367,13 @@ func validateUserSecret(c *controller.Context) (field.ErrorList, error) {
 		_, errs, err := validateUserSecretSchema(c, ref.Name)
 		return errs, err
 	}
-	if ds.Type != backupv1alpha1.DataSourceTypeBackup {
+	if ds.Type != backupv1.DataSourceTypeBackup {
 		return nil, nil
 	}
 
 	backupPath := field.NewPath("spec", "dataSource", "backup", "backupRef", "name")
 	name := ds.Backup.BackupRef.Name
-	srcBackup := &backupv1alpha1.Backup{}
+	srcBackup := &backupv1.Backup{}
 	if err := c.Get(srcBackup, name); err != nil {
 		if apierrors.IsNotFound(err) {
 			return field.ErrorList{field.NotFound(backupPath, name)}, nil
@@ -382,7 +382,7 @@ func validateUserSecret(c *controller.Context) (field.ErrorList, error) {
 	}
 
 	switch srcBackup.Spec.Origin.Type {
-	case backupv1alpha1.BackupOriginTypeInstance:
+	case backupv1.BackupOriginTypeInstance:
 		if ref == nil {
 			return nil, nil
 		}
@@ -390,7 +390,7 @@ func validateUserSecret(c *controller.Context) (field.ErrorList, error) {
 			"must not be set when seeding from a backup of an Instance; the credentials are inherited from that Instance",
 		)}, nil
 
-	case backupv1alpha1.BackupOriginTypeExternal:
+	case backupv1.BackupOriginTypeExternal:
 		if ref == nil {
 			return field.ErrorList{field.Required(refPath,
 				"required when seeding from an external backup; it must match the credentials of the Instance that produced the backup",
