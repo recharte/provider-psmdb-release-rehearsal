@@ -30,9 +30,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
-	monitoringv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/monitoring/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/contract"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	"github.com/recharte/openeverest-release-rehearsal/api/v2/contract"
+	monitoringv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/monitoring/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )

@@ -27,7 +27,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 )
 
 func TestOperatorImageTag(t *testing.T) {

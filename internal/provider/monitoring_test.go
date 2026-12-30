@@ -21,8 +21,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 )
 
 func TestPMMAdminParamsLabelTheInstance(t *testing.T) {

@@ -19,8 +19,8 @@ import (
 	"github.com/percona/percona-server-mongodb-operator/pkg/naming"
 	corev1 "k8s.io/api/core/v1"
 
-	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/common/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )

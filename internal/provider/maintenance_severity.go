@@ -15,8 +15,8 @@
 package provider
 
 import (
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 	psmdbv1 "github.com/percona/percona-server-mongodb-operator/pkg/apis/psmdb/v1"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 )
 
 // MaintenanceRollingRestart promises that connections merely blip and
@@ -72,4 +72,3 @@ func hasFailoverTarget(live *psmdbv1.PerconaServerMongoDB) bool {
 	mongos := live.Spec.Sharding.Mongos
 	return mongos != nil && mongos.Size > 1
 }
-

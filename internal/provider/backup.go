@@ -42,16 +42,17 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
-	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
-	s3class "github.com/recharte/openeverest-release-rehearsal/v2/backupstorageclasses/s3"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/common/v1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/core/v1"
+	s3class "github.com/recharte/openeverest-release-rehearsal/backupstorageclasses/v2/s3"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/controller"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition/backupclasses"
 	perconabackupmongodb "github.com/recharte/provider-psmdb-release-rehearsal/definition/backupclasses/percona-backup-mongodb"
 	"github.com/recharte/provider-psmdb-release-rehearsal/definition/components"
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/openeverestcompat"
 )
 
 const (
@@ -710,7 +711,7 @@ func buildPSMDBStorages(
 // prefix in its bucket. Amazon S3 uses PBM's s3 type; S3-compatible stores,
 // and a custom CA which the s3 type cannot carry, use its minio type.
 func psmdbStorage(c *controller.Context, bs *backupv1alpha1.BackupStorage, prefix string) (psmdbv1.BackupStorageSpec, error) {
-	s3, _, err := c.BackupStorageS3(bs)
+	s3, _, err := openeverestcompat.BackupStorageS3(c, bs)
 	if err != nil {
 		return psmdbv1.BackupStorageSpec{}, err
 	}

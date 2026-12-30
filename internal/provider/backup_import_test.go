@@ -21,8 +21,8 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
-	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/backup/v1"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/api/v2/common/v1"
 )
 
 func testImport() *backupv1alpha1.BackupImport {

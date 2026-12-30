@@ -25,8 +25,8 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/preflight"
-	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/reconciler"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/preflight"
+	"github.com/recharte/openeverest-release-rehearsal/provider-runtime/v2/reconciler"
 
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/operatorcrds"
 	"github.com/recharte/provider-psmdb-release-rehearsal/internal/provider"
