@@ -587,7 +587,7 @@ func buildPSMDBTasks(storages []oecorev1.InstanceBackupStorage) ([]psmdbv1.Backu
 			applyBackupParamsToTask(&task, params)
 			if s.Retention != nil {
 				if s.Retention.Type != oecorev1.BackupScheduleRetentionTypeCount {
-					return nil, fmt.Errorf("schedule %q: %s retention is not supported by PSMDB, use count", s.Name, s.Retention.Type)
+					return nil, fmt.Errorf("schedule %q: %s retention is not supported by PSMDB, use %s", s.Name, s.Retention.Type, oecorev1.BackupScheduleRetentionTypeCount)
 				}
 				task.Retention = &psmdbv1.BackupTaskSpecRetention{
 					Type:              psmdbv1.BackupTaskSpecRetentionTypeCount,
