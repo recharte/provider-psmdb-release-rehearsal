@@ -26,10 +26,10 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 // hiddenReplicas is the number of hidden members the instance asks for. Zero

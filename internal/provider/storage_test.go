@@ -23,9 +23,9 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/runtime"
 
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
 
-	"github.com/openeverest/provider-percona-server-mongodb/definition"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition"
 )
 
 func TestInstanceStorageScalingSpec(t *testing.T) {

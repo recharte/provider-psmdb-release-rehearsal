@@ -26,11 +26,11 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/yaml"
 
-	commonv1alpha1 "github.com/openeverest/openeverest/v2/api/common/v1alpha1"
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 // pmmIntegration is the integration name declared in the provider's monitoring

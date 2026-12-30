@@ -25,12 +25,12 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
-	backupv1alpha1 "github.com/openeverest/openeverest/v2/api/backup/v1alpha1"
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/contract/definitions"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/contract/definitions"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 // maxInstanceNameLength limits cluster names to 22 characters to ensure generated

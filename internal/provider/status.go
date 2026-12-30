@@ -31,11 +31,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	backupv1alpha1 "github.com/openeverest/openeverest/v2/api/backup/v1alpha1"
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 // Reasons of the problems the provider reports. A problem's reason becomes

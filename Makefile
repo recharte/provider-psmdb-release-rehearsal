@@ -215,8 +215,8 @@ load-openeverest-controller-image: ## Import the OpenEverest controller image in
 
 .PHONY: install-crds
 install-crds: ## Install the OpenEverest CRDs of the core version pinned in go.mod, and the PSMDB CRDs.
-	go mod download github.com/openeverest/openeverest/v2
-	kubectl apply --server-side --force-conflicts -f "$$(go list -m -f '{{.Dir}}' github.com/openeverest/openeverest/v2)/config/crd/bases"
+	go mod download github.com/recharte/openeverest-release-rehearsal/v2
+	kubectl apply --server-side --force-conflicts -f "$$(go list -m -f '{{.Dir}}' github.com/recharte/openeverest-release-rehearsal/v2)/config/crd/bases"
 	curl -fsSL https://raw.githubusercontent.com/percona/percona-server-mongodb-operator/v$(PSMDB_OPERATOR_VERSION)/deploy/crd.yaml \
 		| kubectl apply --server-side -f -
 
@@ -295,8 +295,8 @@ dev-destroy: k3d-cluster-down ## Stop Tilt and delete the k3d cluster.
 
 ##@ Build
 
-LD_FLAGS = -X 'github.com/openeverest/provider-percona-server-mongodb/cmd/provider.Version=$(RELEASE_VERSION)' \
-	-X 'github.com/openeverest/provider-percona-server-mongodb/cmd/provider.FullCommit=$(RELEASE_FULLCOMMIT)'
+LD_FLAGS = -X 'github.com/recharte/provider-psmdb-release-rehearsal/cmd/provider.Version=$(RELEASE_VERSION)' \
+	-X 'github.com/recharte/provider-psmdb-release-rehearsal/cmd/provider.FullCommit=$(RELEASE_FULLCOMMIT)'
 
 .PHONY: build-helper
 build-helper: generate $(LOCALBIN) ## Build provider binary (helper).

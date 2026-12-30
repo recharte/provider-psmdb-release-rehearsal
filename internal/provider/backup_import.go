@@ -27,10 +27,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
-	backupv1alpha1 "github.com/openeverest/openeverest/v2/api/backup/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/definition"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition"
 )
 
 // pbmMetadataSuffix is the object-key suffix of the per-backup metadata

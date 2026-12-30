@@ -19,10 +19,10 @@ import (
 	"github.com/percona/percona-server-mongodb-operator/pkg/naming"
 	corev1 "k8s.io/api/core/v1"
 
-	commonv1alpha1 "github.com/openeverest/openeverest/v2/api/common/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 // applyScheduling places the pods of every component of the cluster.

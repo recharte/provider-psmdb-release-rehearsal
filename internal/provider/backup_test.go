@@ -38,17 +38,17 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	backupv1alpha1 "github.com/openeverest/openeverest/v2/api/backup/v1alpha1"
-	commonv1alpha1 "github.com/openeverest/openeverest/v2/api/common/v1alpha1"
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/backupstorageclasses"
-	"github.com/openeverest/openeverest/v2/backupstorageclasses/s3"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	backupv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/backup/v1alpha1"
+	commonv1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/common/v1alpha1"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/backupstorageclasses"
+	"github.com/recharte/openeverest-release-rehearsal/v2/backupstorageclasses/s3"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/definition/backupclasses"
-	perconabackupmongodb "github.com/openeverest/provider-percona-server-mongodb/definition/backupclasses/percona-backup-mongodb"
-	"github.com/openeverest/provider-percona-server-mongodb/definition/components"
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition/backupclasses"
+	perconabackupmongodb "github.com/recharte/provider-psmdb-release-rehearsal/definition/backupclasses/percona-backup-mongodb"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition/components"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 func TestBackupAgentImage(t *testing.T) {

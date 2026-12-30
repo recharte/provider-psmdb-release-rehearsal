@@ -22,7 +22,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 )
 
 const (

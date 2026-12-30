@@ -15,9 +15,9 @@
 package provider
 
 import (
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
-	"github.com/openeverest/provider-percona-server-mongodb/definition/components"
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition/components"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 	psmdbv1 "github.com/percona/percona-server-mongodb-operator/pkg/apis/psmdb/v1"
 	corev1 "k8s.io/api/core/v1"
 )

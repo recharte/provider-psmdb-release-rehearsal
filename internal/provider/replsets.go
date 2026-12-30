@@ -22,13 +22,13 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 
-	corev1alpha1 "github.com/openeverest/openeverest/v2/api/core/v1alpha1"
-	"github.com/openeverest/openeverest/v2/provider-runtime/controller"
+	corev1alpha1 "github.com/recharte/openeverest-release-rehearsal/v2/api/core/v1alpha1"
+	"github.com/recharte/openeverest-release-rehearsal/v2/provider-runtime/controller"
 
-	"github.com/openeverest/provider-percona-server-mongodb/definition"
-	"github.com/openeverest/provider-percona-server-mongodb/definition/components"
-	"github.com/openeverest/provider-percona-server-mongodb/definition/topologies/sharded"
-	"github.com/openeverest/provider-percona-server-mongodb/internal/common"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition/components"
+	"github.com/recharte/provider-psmdb-release-rehearsal/definition/topologies/sharded"
+	"github.com/recharte/provider-psmdb-release-rehearsal/internal/common"
 )
 
 const (
